@@ -1,3 +1,31 @@
+# 1.2.0
+
+## 中文
+
+- 版本 **1.2.0**，`dshTarget` 升到 **0.2.2-rc.1**（`dshTargets` 追加 `0.2.2-rc.1`，仍含 0.2.0-rc.2 / 0.2.1-rc.2 / rc.3 / rc.5）。
+- **0.2.2 适配**：宿主把三个文件搬了家，补丁表跟着搬家，`#54 / #60 / #62` 不再跳过。
+  - `#54` 交付物禁令 → `dsh-deliverable-file-references/lib/index.js`
+  - `#60` run_code 沙箱措辞 → `dsh-tool-executor-ptc/lib/index.js`、`lib/types/ptc.js`
+  - `#62` 审批兜底 → `dsh-tools/lib/pipeline.js`、`lib/types/pipeline.js`，并新增 `approval === void 0` 变体
+- `#80` 保持跳过：0.2.2 官方 `presets/minimal.patch.yml` 已自带 `tool-fs`，无对象可撤。
+- **离线重打修好**：官方升级后 `official-update.wscript → offline-reapply.mjs` 跑在裸 node 里，此前 `findAiBase()` 返回 null → `gatherState().ai_base` 为空 → 重打被判「清洗没有完成」，补丁其实已落地却跳过清标记，表现为「更新后还得手动再来一次」。现在从 `DSH_DESKTOP_INSTALL` / `DSH_DESKTOP_EXE` 解析宿主，升级链一次走完。
+- **读回校验**：新增 `dsh-purge-verify`（`lib/verify.mjs` + `bin/dsh-purge-verify.mjs`）。容错升级模式不再只信返回值，逐条回读磁盘确认 marker；账本分 `verified / settled / obsolete / unverified`，有漂移就点名，退出码非 0。
+- 修 `reapply.js` 两处注释乱码；`repository` / `homepage` / `bugs` / install 链接指回本仓库。
+- 目录删除前先非递归摘除 `runtime` junction（升级/卸载不再可能穿透清空宿主 `resources/runtime`）。
+
+## English
+
+- **1.2.0**. `dshTarget` → **0.2.2-rc.1** (added to `dshTargets`, older 0.2.x kept).
+- **0.2.2 adaptation**: three host files moved; the patch table follows them, so `#54 / #60 / #62` stop being skipped.
+  - `#54` deliverable wording → `dsh-deliverable-file-references/lib/index.js`
+  - `#60` run_code sandbox wording → `dsh-tool-executor-ptc/lib/index.js`, `lib/types/ptc.js`
+  - `#62` approval fallback → `dsh-tools/lib/pipeline.js`, `lib/types/pipeline.js`, plus the new `approval === void 0` variant
+- `#80` stays skipped: 0.2.2 ships `tool-fs` in `presets/minimal.patch.yml`, nothing to remove.
+- **Offline re-apply fixed**: after an official upgrade `offline-reapply.mjs` runs in plain node where `findAiBase()` returned null, so the re-apply was reported as "clean failed" even though patches landed — and the upgrade marker was never cleared. It now resolves the host from `DSH_DESKTOP_INSTALL` / `DSH_DESKTOP_EXE`.
+- **Read-back verification**: new `dsh-purge-verify` CLI. Tolerant upgrade mode no longer trusts return values; every marker is re-read from disk and drift is named for the patch that drifted.
+- Repaired two mojibake comments; repository URLs now point at this fork; `runtime` junction is detached before any recursive delete.
+
+---
 # 1.1.71
 
 ## 中文
