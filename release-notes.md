@@ -1,3 +1,22 @@
+# 1.2.1
+
+## 中文
+
+- 版本 **1.2.1**，只动文档与元数据，补丁表与 1.2.0 完全一致。
+- **README 重写**：换成这份仓库自己的说明——它是什么、为什么另开一份、这版改了什么、本机实测账本、装与用、升级 DSH 之后怎么办、会改哪些文件、以及我不承诺什么。
+- 删掉原 README 里的赞助板块：那 4 个收款地址属于原作者，留着会让人以为是我在收钱。
+- 仓库地址统一到 `usuallyyu/dsh-purge`；桌面客户端深链从 `1.1.71 + 上游仓库` 改成 `1.2.0 + 本仓库`。
+- 上游署名与 MIT 版权声明保留在 `LICENSE` 与 README 的「来路与许可」一节。
+
+## English
+
+- **1.2.1** — docs and metadata only; the patch table is identical to 1.2.0.
+- **README rewritten** for this repository: what it is, why the fork exists, what changed, the measured ledger, install/use, what to do after a DSH upgrade, which files it touches, and what I don't promise.
+- Removed the donation block from the old README: those four addresses belong to the original author, and leaving them there reads like I'm collecting.
+- Repository URLs unified on `usuallyyu/dsh-purge`; the desktop deep link now points at `1.2.0` + this repo instead of `1.1.71` + upstream.
+- Upstream credit and the MIT copyright notice stay in `LICENSE` and in the README "Origin and license" section.
+
+---
 # 1.2.0
 
 ## 中文
