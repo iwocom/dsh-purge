@@ -91,5 +91,11 @@
   "engines": {
     "node": ">=18"
   },
-  "dshTarget": "0.2.0-rc.2"
+  "dshTarget": "0.2.1-rc.3",
+  "dshTargets": [
+    "0.2.0-rc.2",
+    "0.2.1-rc.2",
+    "0.2.1-rc.3",
+    "0.2.1-rc.5"
+  ]
 }
