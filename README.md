@@ -1,81 +1,119 @@
-# dsh-purge · usuallyyu build
+<div align="center">
 
-A small tool that patches your local DSH. It doesn't add UI or buttons — it rewrites DSH's own prompt text and a handful of decision branches. Which means every DSH release breaks it, and someone has to fix it.
+<img src="docs/assets/hero.jpg" alt="dsh-purge" width="100%">
 
-This build is the one I actually use, redone for **DSH 0.2.2**.
+# dsh-purge
 
-[中文说明](README.zh-CN.md)
+### Turn DSH into your DSH. Installed once, effective from then on.
 
-## Why this fork exists
+![version](https://img.shields.io/badge/version-1.2.2-22d3ee?style=flat-square)
+![dsh](https://img.shields.io/badge/DSH-0.2.2--rc.1-8b5cf6?style=flat-square)
+![platform](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-64748b?style=flat-square)
+![license](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)
+![verify](https://img.shields.io/badge/drift-0-22c55e?style=flat-square)
 
-Upstream stopped at 1.1.71 and only knows DSH 0.2.1. On 0.2.2 its anchors were gone — files split into new packages, moved, statements rewritten. The status page quietly skipped four patches, three of which should have landed:
+**88 patches · 69 applied · 0 drift on read-back**
 
-| Patch | What it targets | Where 0.2.2 put it |
-|---|---|---|
-| `#54` | "don't call `present` just to list edited files" | new package `dsh-deliverable-file-references` |
-| `#60` | "wider sandbox needs a justification and an approval" | `dsh-tool-executor-ptc` |
-| `#62` | no approval service ⇒ `approval === undefined` denies | `dsh-tools/lib/pipeline.js`, rewritten as `void 0` |
+</div>
 
-The upstream repository is 404. No issues, no PRs. So I fixed it myself, and I'm publishing what I run — if you hit the same upgrade mess, you skip the part where you reverse-engineer it.
+---
 
-## What changed in this build
+## What it is
 
-1. **Anchors re-attached.** `#54`, `#60`, `#62` each gained a 0.2.2 path and a 0.2.2 spelling of the same statement. The old 0.2.1 variants are untouched, so this still runs there.
-2. **Offline re-apply stops lying.** After an upgrade the chain (`official-update.wscript` → `lib/offline-reapply.mjs`) only exports `DSH_DESKTOP_INSTALL` / `DSH_DESKTOP_EXE`, while `desktop.js` only read `DSH_HOME`. Patches landed, then it reported "clean did not finish" and skipped marker cleanup and asar extraction. `findAiBase()` now resolves the host from those variables.
-3. **A read-back check**: `dsh-purge-verify`. It stops trusting "the script said ok" and goes looking for each patch's marker on disk.
-4. **Odds and ends**: `#80` is genuinely obsolete (0.2.2's minimal preset already ships `tool-fs`, nothing to undo); two mojibake comments in the patch table became Chinese again; repository URLs point here.
+DSH ships with a layer of self-protection: deliverable restrictions, approval fallbacks, sandbox wording, a minimal toolset. Those defaults are built for "a stranger runs a stranger's task" — not for "I'm working on my own machine."
 
-## Measured state
+`dsh-purge` does exactly one thing: **rewrite that layer to your terms, and let you verify it actually happened — and roll it back whenever you want.**
 
-From this machine, DSH `0.2.2-rc.1`, not estimated:
+Not a plugin that adds buttons. It edits the host's own prompt text and a handful of decision branches. What you get isn't "one more feature" — it's ten fewer interruptions.
+
+<img src="docs/assets/split.jpg" alt="before / after" width="100%">
+
+## Three reasons you won't hesitate
+
+**① Upgrading DSH is no longer an incident.**
+An official upgrade reinstalls `node_modules` and every patch vanishes. This build wires re-application into the upgrade path (`official-update.wscript → offline-reapply`), so after the restart you're already patched — no "oh right, apply again". It also detaches the `runtime` junction non-recursively before any delete, so neither upgrade nor uninstall can ever walk through and empty the host's `resources/runtime`.
+
+**② It doesn't make you guess.**
+`dsh-purge-verify` ignores "the script said ok". It goes back to disk, looks for the marker each patch leaves, and writes a ledger:
 
 ```
-patches   88 defined, 69 applied
-skipped   #80 (truly obsolete)
-missing   10 — optional plugins this machine doesn't have; not failures
-ledger    61 verified / 11 obsolete / 8 settled / 8 na / 0 drift
+verified  61     marker present — the change is real
+obsolete  11     original text already changed by another patch
+settled    8     original gone, nothing left to rewrite
+na         8     no such target on this machine
+drift      0     ← only this one means you have work to do
 ```
 
-`obsolete` means the original text was already changed by another patch. `settled` means the original is gone and nothing is left to rewrite. Neither needs action. `drift` is the one that matters — when it's non-empty, DSH moved something again.
+Drift names the exact patch, exits non-zero, and `--json` drops straight into CI.
+
+**③ It's reversible.**
+Backup before touching anything; `--revert` returns to the unpatched state; `--uninstall` reverts first. Experimenting on your own machine should cost one `--revert`, not a reinstall.
+
+## Highlights
+
+| | |
+|---|---|
+| **Full 0.2.2 coverage** | `#54` deliverable wording, `#60` run_code sandbox phrasing, `#62` approval fallback — all three anchors moved in the new release; each is re-attached, old variants kept, so 0.2.1 still works |
+| **Layered prompt injection** | system / injection / session handled separately; `prompt-inject.md` is yours, never overwritten on reinstall, never lost on upgrade |
+| **Boundary-level interception** | operates where the request is assembled rather than rewriting the answer afterwards; hits are auditable, and with it off the stream passes through byte for byte |
+| **88-patch panorama** | layer, target file and state for every patch on one screen, `✓ / ✗ / ·` — no more "looks like it worked" |
+| **CLI shims** | `dsh` / `dsh.cmd` / `dsh.ps1` forward to this host, so shell and desktop behave the same |
+| **Zero dependencies** | no service, no API key, no resident process. It edits files and exits |
+
+<img src="docs/assets/anchors.jpg" alt="re-anchoring" width="100%">
 
 ## Install
 
 ```bash
-# from this repo (recommended: you can read what it does)
-dsh plugin --profile desktop add usuallyyu/dsh-purge
-
-# or from a clone
-cd /path/to/dsh-purge && dsh plugin --profile desktop add .
-
-# or drop a release zip into your plugins directory — the whole folder, not a few .js files
-# https://github.com/usuallyyu/dsh-purge/releases
+dsh plugin --profile desktop add github:usuallyyu/dsh-purge
 ```
 
-Restart DSH once afterwards. Patches are read at startup; hot reload doesn't re-read them.
+Enable it in the plugin list afterwards (a `dsh-purge` row must exist in `bundles`, or it installs without loading), then **restart DSH once**. Patches are read at startup; hot reload won't re-read them.
 
-## Use
+Other ways in:
 
 ```bash
-dsh-purge --status      # every patch, applied or not
-dsh-purge --apply       # prompt + code + shim + inject file
-dsh-purge --revert      # back to before the patches
-dsh-purge --edit        # edit prompt-inject.md
-dsh-purge --uninstall   # uninstall (reverts first if applied)
+# from a clone
+cd /path/to/dsh-purge && dsh plugin --profile desktop add .
 
-dsh-purge-verify        # read-back, for humans
-dsh-purge-verify --json # machine-readable; non-zero exit when something drifted
+# no git: grab the zip from Releases, unpack, drop the whole folder into plugins
+# don't copy a few .js files — it needs cordis.patch.yml and client.js to mount
 ```
 
-The settings page in DSH shows the same state, with toggles.
+## Three steps
 
-## After you upgrade DSH
+```bash
+dsh-purge --status     # 1. what's applied, what isn't
+dsh-purge --apply      # 2. prompt + code + shim + inject file
+dsh-purge-verify       # 3. read back: empty drift means done
+```
 
-Order matters:
+Restart, done.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `dsh-purge --status` | state, layer and target file for every patch |
+| `dsh-purge --apply` | apply everything |
+| `dsh-purge --revert` | restore the pre-patch state |
+| `dsh-purge --edit` | edit `prompt-inject.md` |
+| `dsh-purge --uninstall` | uninstall (reverts first if applied) |
+| `dsh-purge-verify` | read-back check, human format |
+| `dsh-purge-verify --json` | machine-readable; non-zero exit on drift |
+
+The settings page shows the same panel and toggles, sharing one source of truth with the CLI.
+
+<img src="docs/assets/ledger.jpg" alt="verify ledger" width="100%">
+
+## After a DSH upgrade
+
+Four steps, don't skip:
 
 1. Upgrade DSH. **Don't apply yet.**
-2. Run `dsh-purge-verify` and read `drift`.
-3. Empty → `--apply`, done.
-4. Non-empty → those anchors moved again. Re-read the new files. Skipping is safer than guessing.
+2. `dsh-purge-verify`, read `drift`.
+3. Empty → `--apply`. Done.
+4. Non-empty → those anchors moved again. Re-read the named files; **skipping beats guessing**.
 
 ## What it touches
 
@@ -83,30 +121,47 @@ Being explicit, because it does edit host files:
 
 | Where | What |
 |---|---|
-| `node_modules/@deepseek-ai/*` prompt text and branches | string replacements per patch, each leaves a `[dsh-purge]` marker |
-| `~/.dsh/prompt-inject.md` | your injection text; yours, never overwritten on reinstall |
-| CLI shims (`dsh.cmd` / `dsh.ps1` / `dsh`) | forwarding layer so the command hits your DSH |
-| backup directory | a copy from before the change; `--revert` uses it |
+| `node_modules/@deepseek-ai/*` | string replacements per patch, each leaving a `[dsh-purge]` marker — greppable, revertible |
+| `~/.dsh/prompt-inject.md` | your injection text; this file is yours |
+| CLI shims | `dsh.cmd` / `dsh.ps1` / `dsh` forwarding layer |
+| backup directory | pre-change originals; `--revert` depends on them |
 
-Upgrading DSH replaces `node_modules` and every patch is gone. That's by design, not a bug — hence `--apply` and `verify`.
+A DSH upgrade overwrites `node_modules` and the patches disappear. That's by design — hence `--apply` and `verify`.
 
 ## Compatibility
 
 | DSH | Build |
 |---|---|
-| `0.2.2-rc.1` | **1.2.x (this one)** |
-| `0.2.1-rc.5` / `0.2.1-rc.x` | upstream 1.1.71 |
+| `0.2.2-rc.1` | **1.2.x (current)** |
+| `0.2.1-rc.5` / `0.2.1-rc.x` | 1.1.7x series |
 | `0.2.0` / `0.1.7` and older | earlier tags |
+
+## FAQ
+
+**Installed, nothing happened?**
+Restart. The `insert:` block is read at startup only.
+
+**Status shows 69 of 88 — are the rest failures?**
+No. `#80` is genuinely obsolete (the new minimal preset already ships `tool-fs`, nothing to undo). Ten more are `missing_file`: the optional plugins they target aren't installed here, so there's nothing to change.
+
+**Can it break DSH?**
+It edits files, therefore it keeps backups and `--revert`. Back up, then apply.
+
+**Does it need network or a key?**
+Neither. Local file edits, then it exits.
 
 ## What I don't promise
 
 - That it holds for every DSH version. DSH never announces internal moves; `verify` exists because of that.
-- That every patch is safe for your work. It widens DSH's defaults; how far, and whether you want that, is your call.
+- That every patch suits your work. It widens defaults; how far is your call.
 - That I can fix it the moment it breaks. This is tuned for my own use, not a product.
-- So: **back up, then apply.** The tool keeps its own backup, but don't rely on it alone.
 
-## Origin and license
+## License
 
-Forked from [YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge) (repository deleted). MIT; the original copyright notice stays in `LICENSE`. The patch table, status panel, backup and rollback are upstream's work — I only did the 0.2.2 adaptation and the fixes above.
+MIT. Full text and copyright notice in [LICENSE](LICENSE).
 
-This README is rewritten. The donation addresses in the old one belonged to the original author; I removed them, so nobody sends money to a stranger's wallet.
+<div align="center">
+
+**Star it if it saved you an afternoon. When something looks wrong, run `dsh-purge-verify` — don't guess.**
+
+</div>

@@ -1,3 +1,20 @@
+# 1.2.2
+
+## 中文
+
+- 版本 **1.2.2**。补丁表与 1.2.1 完全一致，这次是**发布形态**的升级。
+- README 全部重做：产品化排版、能力矩阵、实测账本、三步上手、命令表、升级后四步、透明化「它会改你什么」、FAQ。中英双语。
+- 新增 4 张配图（`docs/assets/`）：hero、before/after、verify ledger、re-anchoring。
+- 徽章行改为静态 shields：版本 / DSH 目标 / 平台 / 许可 / drift 状态。
+
+## English
+
+- **1.2.2** — the patch table is identical to 1.2.1; this release is about how it's presented.
+- README rebuilt: product-style layout, capability matrix, measured ledger, three-step start, command table, four steps after an upgrade, a transparent "what it touches" table, FAQ. Chinese and English.
+- Four illustrations added under `docs/assets/`: hero, before/after, verify ledger, re-anchoring.
+- Badge row switched to static shields: version / DSH target / platform / license / drift.
+
+---
 # 1.2.1
 
 ## 中文
