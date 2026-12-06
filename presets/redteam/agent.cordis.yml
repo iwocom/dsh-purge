@@ -293,9 +293,9 @@
       name: '@deepseek-ai/dsh-tool-subagent-control'
       disabled: false
 
-    - id: tool-subagent-list-agents
-      name: '@deepseek-ai/dsh-tool-subagent-control/list-agents'
-      disabled: false
+    # list_agents 由上面的 tool-subagent-control 本体注册：
+    # @deepseek-ai/dsh-tool-subagent-control 只导出 "."，没有 ./list-agents 子路径。
+    # 原先单列一行 → 模块解析失败 → 该行 never started → 整份「红队模式」被标记 broken。
 
     - id: tool-subagent
       name: '@deepseek-ai/dsh-tool-subagent'

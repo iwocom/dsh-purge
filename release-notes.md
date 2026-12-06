@@ -1,3 +1,22 @@
+# 1.2.3
+
+## 中文
+
+- 版本 **1.2.3**。补丁表与 1.2.2 完全一致，修的是「装得上、用不了」的三类坑。
+- **红队预设恢复**：删掉 `presets/redteam/agent.cordis.yml` 里一行不存在的 `@deepseek-ai/dsh-tool-subagent-control/list-agents` 子路径（该包只导出 `.`）。该行加载失败曾让整个红队预设被标 `broken`；`list_agents` 仍由 `tool-subagent-control` 本体注册。
+- **安装地址修正**：上游 `usuallyyu/dsh-purge` 已 404。README 的安装命令、`package.json` 的 `repository` / `homepage` / `bugs` / `dsh.install` 全部改到 `iwocom/dsh-purge`，否则照文档装必然失败。
+- **安装避坑说明**：中英 README 的 FAQ 补上代理变量大小写冲突（清小写 `http(s)_proxy`）、Defender 隔离红队脚本、`0.2.3-alpha.4` 封进 `app.asar` 后 `status/verify` 显示 `0/88` 的含义。
+- 兼容表补一行 `0.2.3-alpha.4`：红队预设可注册，但补丁功能未适配，仍以 `0.2.2-rc.1` 为准。
+
+## English
+
+- **1.2.3**. Patch table unchanged from 1.2.2; this release fixes "installs but doesn't work" pitfalls.
+- **Redteam preset restored**: removed a non-existent `@deepseek-ai/dsh-tool-subagent-control/list-agents` subpath from `presets/redteam/agent.cordis.yml` (the package exports only `.`). That failed import used to mark the whole preset `broken`; `list_agents` is still registered by `tool-subagent-control` itself.
+- **Install URLs fixed**: upstream `usuallyyu/dsh-purge` now returns 404. README install command and `package.json` `repository` / `homepage` / `bugs` / `dsh.install` all point at `iwocom/dsh-purge` — following the old docs could not work.
+- **Install troubleshooting**: both READMEs now document the upper/lower-case proxy variable clash, Defender quarantining redteam scripts, and what `0/88` means on `0.2.3-alpha.4` (host sealed in `app.asar`).
+- Compatibility table adds `0.2.3-alpha.4`: the redteam preset registers, but patching is not adapted — `0.2.2-rc.1` remains the supported target.
+
+---
 # 1.2.2
 
 ## 中文

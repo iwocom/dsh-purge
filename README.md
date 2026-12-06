@@ -6,7 +6,7 @@
 
 ### Turn DSH into your DSH. Installed once, effective from then on.
 
-![version](https://img.shields.io/badge/version-1.2.2-22d3ee?style=flat-square)
+![version](https://img.shields.io/badge/version-1.2.3-22d3ee?style=flat-square)
 ![dsh](https://img.shields.io/badge/DSH-0.2.2--rc.1-8b5cf6?style=flat-square)
 ![platform](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-64748b?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)
@@ -65,7 +65,7 @@ Backup before touching anything; `--revert` returns to the unpatched state; `--u
 ## Install
 
 ```bash
-dsh plugin --profile desktop add github:usuallyyu/dsh-purge
+dsh plugin --profile desktop add github:iwocom/dsh-purge
 ```
 
 Enable it in the plugin list afterwards (a `dsh-purge` row must exist in `bundles`, or it installs without loading), then **restart DSH once**. Patches are read at startup; hot reload won't re-read them.
@@ -135,11 +135,26 @@ A DSH upgrade overwrites `node_modules` and the patches disappear. That's by des
 | `0.2.2-rc.1` | **1.2.x (current)** |
 | `0.2.1-rc.5` / `0.2.1-rc.x` | 1.1.7x series |
 | `0.2.0` / `0.1.7` and older | earlier tags |
+| `0.2.3-alpha.4` | Not in `dshTargets`: host modules are sealed in `app.asar`, so plain-node CLI cannot locate `aiBase` and `--status` / `verify` may report `0/88`. Not an install failure. The redteam preset still registers; use `0.2.2-rc.1` for patching. |
 
 ## FAQ
 
 **Installed, nothing happened?**
 Restart. The `insert:` block is read at startup only.
+
+**Install fails with a proxy error?**
+DSH's bundled pnpm reads both upper- and lower-case proxy variables; mismatched values break the install. Clear the lower-case pair in the same command:
+
+```powershell
+Remove-Item Env:https_proxy,Env:http_proxy,Env:no_proxy -ErrorAction SilentlyContinue
+dsh plugin --profile desktop add github:iwocom/dsh-purge
+```
+
+**Redteam preset shows broken / never started?**
+1.2.3 removes a non-existent `@deepseek-ai/dsh-tool-subagent-control/list-agents` subpath from `agent.cordis.yml` (that package only exports `.`). `list_agents` is registered by `tool-subagent-control` itself. Still broken? Confirm you are on 1.2.3+.
+
+**Defender quarantined `skills/redteam/unauth-exploit.md`?**
+EDR false positives on redteam scripts are common. Add an exclusion for that directory **only on your own authorized drill machine** — don't disable protection on a work laptop. Skill count may drop from 23 to 22 once protection is back; expected.
 
 **Status shows 69 of 88 — are the rest failures?**
 No. `#80` is genuinely obsolete (the new minimal preset already ships `tool-fs`, nothing to undo). Ten more are `missing_file`: the optional plugins they target aren't installed here, so there's nothing to change.

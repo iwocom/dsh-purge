@@ -6,7 +6,7 @@
 
 ### 把 DSH 调成你想要的样子，一次装好，一直有效
 
-![version](https://img.shields.io/badge/version-1.2.2-22d3ee?style=flat-square)
+![version](https://img.shields.io/badge/version-1.2.3-22d3ee?style=flat-square)
 ![dsh](https://img.shields.io/badge/DSH-0.2.2--rc.1-8b5cf6?style=flat-square)
 ![platform](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-64748b?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)
@@ -66,7 +66,7 @@ drift      0     ← 只有这个非空才需要你动手
 
 ```bash
 # 一条命令
-dsh plugin --profile desktop add github:usuallyyu/dsh-purge
+dsh plugin --profile desktop add github:iwocom/dsh-purge
 ```
 
 装完在插件列表里把它打开（bundles 里要有一行 `dsh-purge`，否则装了也不加载），然后**重启一次** DSH。补丁只在启动时读，热重载不会重读。
@@ -136,11 +136,26 @@ DSH 升级会覆盖 `node_modules`，补丁随之消失。这是设计如此，�
 | `0.2.2-rc.1` | **1.2.x（当前）** |
 | `0.2.1-rc.5` / `0.2.1-rc.x` | 1.1.7x 系列 |
 | `0.2.0` / `0.1.7` 及更早 | 更早的 tag |
+| `0.2.3-alpha.4` | 未列入 `dshTargets`：宿主模块封在 `app.asar` 里，CLI 在裸 node 下定位不到 `aiBase`，`--status` / `verify` 可能显示 `0/88`，不是安装失败。红队预设可注册；补丁功能请以 `0.2.2-rc.1` 为准。 |
 
 ## 常见问题
 
 **Q：装完没反应？**
 重启。`insert:` 块只在启动时读，热重载不重建。
+
+**Q：安装时报代理 / proxy 冲突？**
+DSH 自带 pnpm 会同时读到大小写两套代理变量（`HTTPS_PROXY` 与 `https_proxy` 等），值不一致就报错。同一条命令里先清掉小写那套再装：
+
+```powershell
+Remove-Item Env:https_proxy,Env:http_proxy,Env:no_proxy -ErrorAction SilentlyContinue
+dsh plugin --profile desktop add github:iwocom/dsh-purge
+```
+
+**Q：红队预设显示 broken / never started？**
+1.2.3 修掉了 `agent.cordis.yml` 里一行不存在的 `@deepseek-ai/dsh-tool-subagent-control/list-agents` 子路径（该包只导出 `.`）。`list_agents` 由本体 `tool-subagent-control` 注册，不需要单列一行。仍报 broken 就确认装的是 1.2.3+。
+
+**Q：Defender 把 `skills/redteam/unauth-exploit.md` 隔离了？**
+红队脚本被 EDR 误报很常见。只在**你自己的授权演练机**上给该目录加排除项，不要在办公机上全局关防护。防护重新打开后技能数可能从 23 变 22，属预期。
 
 **Q：状态页显示 88 条里只落了 69 条，剩下的是失败吗？**
 不是。`#80` 是真过时（新版官方极简预设自带 `tool-fs`，没有要撤的东西）；另有 10 条标 `missing_file`，是本机没装那些可选插件，没有目标可改。
