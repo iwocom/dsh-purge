@@ -1,3 +1,20 @@
+# 1.2.4
+
+## 中文
+
+- 版本 **1.2.4**。补丁表与 1.2.3 完全一致，修的是「预设在一部分宿主上挂不起来」。
+- **红队预设适配新宿主**：presets/redteam/agent.cordis.yml 里 workflow-ptc / tool-workflow / tool-ralph 三行显式改成 disabled: true。0.3.x / 0.4.x 的 app.asar 已不再随包发布这三个模块（实测 394 个 @deepseek-ai 包里全缺），挂不起来的行会把整份预设判 broken、从模式下拉被过滤。红队派活走原生 subagent，不依赖它们；宿主仍带这三个模块时删掉 disabled 即可恢复。
+- **预设提示词去掉多余转义**：块标量里 \subagent\ 的反斜杠会原样进系统提示词，改成普通反引号。
+- **升级后仍是 broken 的出口**：本机已落过旧预设的不会自动覆盖，删掉 $DSH_HOME/.agent-presets/redteam 或用 REDTEAM_PRESET_REFRESH=1 启动一次重建。
+
+## English
+
+- **1.2.4**. Patch table unchanged from 1.2.3; this release fixes a preset that could not mount on some hosts.
+- **Redteam preset adapted to newer hosts**: workflow-ptc, tool-workflow and tool-ralph in presets/redteam/agent.cordis.yml are now disabled: true. Their app.asar on 0.3.x / 0.4.x no longer ships those three modules (verified: none of them exist among the host's 394 @deepseek-ai packages), and a row that cannot mount marks the whole preset broken so it is filtered out of the mode dropdown. Redteam delegation uses the native subagent tool and does not need them; remove disabled if your host still ships them.
+- **Prose escaping fixed**: a backslash-escaped \subagent\ inside a YAML block scalar reached the system prompt verbatim; now plain backticks.
+- **Escape hatch for already-installed presets**: an existing user preset is never overwritten, so delete $DSH_HOME/.agent-presets/redteam or boot once with REDTEAM_PRESET_REFRESH=1.
+
+---
 # 1.2.3
 
 ## 中文

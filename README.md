@@ -6,7 +6,7 @@
 
 ### Turn DSH into your DSH. Installed once, effective from then on.
 
-![version](https://img.shields.io/badge/version-1.2.3-22d3ee?style=flat-square)
+![version](https://img.shields.io/badge/version-1.2.4-22d3ee?style=flat-square)
 ![dsh](https://img.shields.io/badge/DSH-0.2.2--rc.1-8b5cf6?style=flat-square)
 ![platform](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-64748b?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)
@@ -135,6 +135,7 @@ A DSH upgrade overwrites `node_modules` and the patches disappear. That's by des
 | `0.2.2-rc.1` | **1.2.x (current)** |
 | `0.2.1-rc.5` / `0.2.1-rc.x` | 1.1.7x series |
 | `0.2.0` / `0.1.7` and older | earlier tags |
+| `0.3.x` / `0.4.x` | From 1.2.4 the redteam preset no longer references `dsh-workflow-ptc` / `dsh-tool-workflow` / `dsh-tool-ralph`, which those hosts no longer ship. Patching still targets `0.2.2-rc.1`. Already broken on 1.2.3? Delete the preset dir or boot once with `REDTEAM_PRESET_REFRESH=1`. |
 | `0.2.3-alpha.4` | Not in `dshTargets`: host modules are sealed in `app.asar`, so plain-node CLI cannot locate `aiBase` and `--status` / `verify` may report `0/88`. Not an install failure. The redteam preset still registers; use `0.2.2-rc.1` for patching. |
 
 ## FAQ
@@ -152,6 +153,8 @@ dsh plugin --profile desktop add github:iwocom/dsh-purge
 
 **Redteam preset shows broken / never started?**
 1.2.3 removes a non-existent `@deepseek-ai/dsh-tool-subagent-control/list-agents` subpath from `agent.cordis.yml` (that package only exports `.`). `list_agents` is registered by `tool-subagent-control` itself. Still broken? Confirm you are on 1.2.3+.
+
+If it is still broken, read the modules named in the `broken` field: `0.3.x` / `0.4.x` hosts no longer ship `dsh-workflow-ptc` / `dsh-tool-workflow` / `dsh-tool-ralph`, and 1.2.4 marks those three rows `disabled: true`. If an older preset is already on disk, delete `$DSH_HOME/.agent-presets/redteam` or boot once with `REDTEAM_PRESET_REFRESH=1`.
 
 **Defender quarantined `skills/redteam/unauth-exploit.md`?**
 EDR false positives on redteam scripts are common. Add an exclusion for that directory **only on your own authorized drill machine** — don't disable protection on a work laptop. Skill count may drop from 23 to 22 once protection is back; expected.

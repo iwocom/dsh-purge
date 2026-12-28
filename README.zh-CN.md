@@ -6,7 +6,7 @@
 
 ### 把 DSH 调成你想要的样子，一次装好，一直有效
 
-![version](https://img.shields.io/badge/version-1.2.3-22d3ee?style=flat-square)
+![version](https://img.shields.io/badge/version-1.2.4-22d3ee?style=flat-square)
 ![dsh](https://img.shields.io/badge/DSH-0.2.2--rc.1-8b5cf6?style=flat-square)
 ![platform](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-64748b?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)
@@ -136,6 +136,7 @@ DSH 升级会覆盖 `node_modules`，补丁随之消失。这是设计如此，�
 | `0.2.2-rc.1` | **1.2.x（当前）** |
 | `0.2.1-rc.5` / `0.2.1-rc.x` | 1.1.7x 系列 |
 | `0.2.0` / `0.1.7` 及更早 | 更早的 tag |
+| `0.3.x` / `0.4.x` | 红队预设从 1.2.4 起不再引用已随包移除的 `dsh-workflow-ptc` / `dsh-tool-workflow` / `dsh-tool-ralph`；补丁功能未适配，仍以 `0.2.2-rc.1` 为准。已装过 1.2.3 报 broken 的，删掉预设目录或用 `REDTEAM_PRESET_REFRESH=1` 启动一次。 |
 | `0.2.3-alpha.4` | 未列入 `dshTargets`：宿主模块封在 `app.asar` 里，CLI 在裸 node 下定位不到 `aiBase`，`--status` / `verify` 可能显示 `0/88`，不是安装失败。红队预设可注册；补丁功能请以 `0.2.2-rc.1` 为准。 |
 
 ## 常见问题
@@ -153,6 +154,8 @@ dsh plugin --profile desktop add github:iwocom/dsh-purge
 
 **Q：红队预设显示 broken / never started？**
 1.2.3 修掉了 `agent.cordis.yml` 里一行不存在的 `@deepseek-ai/dsh-tool-subagent-control/list-agents` 子路径（该包只导出 `.`）。`list_agents` 由本体 `tool-subagent-control` 注册，不需要单列一行。仍报 broken 就确认装的是 1.2.3+。
+
+若第 2 步之后还是 broken，看 `broken` 字段里点名的模块：`0.3.x` / `0.4.x` 宿主已不再随包发布 `dsh-workflow-ptc` / `dsh-tool-workflow` / `dsh-tool-ralph`，1.2.4 已把这三行显式 `disabled: true`。本机已落过旧预设的，删掉 `$DSH_HOME/.agent-presets/redteam` 或用 `REDTEAM_PRESET_REFRESH=1` 启动一次即可重建。
 
 **Q：Defender 把 `skills/redteam/unauth-exploit.md` 隔离了？**
 红队脚本被 EDR 误报很常见。只在**你自己的授权演练机**上给该目录加排除项，不要在办公机上全局关防护。防护重新打开后技能数可能从 23 变 22，属预期。
