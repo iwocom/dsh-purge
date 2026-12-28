@@ -136,7 +136,8 @@ DSH 升级会覆盖 `node_modules`，补丁随之消失。这是设计如此，�
 | `0.2.2-rc.1` | **1.2.x（当前）** |
 | `0.2.1-rc.5` / `0.2.1-rc.x` | 1.1.7x 系列 |
 | `0.2.0` / `0.1.7` 及更早 | 更早的 tag |
-| `0.3.x` / `0.4.x` | 红队预设从 1.2.4 起不再引用已随包移除的 `dsh-workflow-ptc` / `dsh-tool-workflow` / `dsh-tool-ralph`；补丁功能未适配，仍以 `0.2.2-rc.1` 为准。已装过 1.2.3 报 broken 的，删掉预设目录或用 `REDTEAM_PRESET_REFRESH=1` 启动一次。 |
+| `0.4.0-rc.1` | 已列入 `dshTargets`：红队预设可用（1.2.4 起不再引用宿主已移除的 `dsh-workflow-ptc` / `dsh-tool-workflow` / `dsh-tool-ralph`）。补丁表**未适配** 0.4.x —— 宿主模块封在 `app.asar` 里，`verify` 会显示 `0/88`，属预期；补丁功能仍以 `0.2.2-rc.1` 为准。已装过 1.2.3 报 broken 的，删掉预设目录或用 `REDTEAM_PRESET_REFRESH=1` 启动一次。 |
+| `0.3.x` | 未列入 `dshTargets`：红队预设可用，补丁功能未适配，以 `0.2.2-rc.1` 为准。 |
 | `0.2.3-alpha.4` | 未列入 `dshTargets`：宿主模块封在 `app.asar` 里，CLI 在裸 node 下定位不到 `aiBase`，`--status` / `verify` 可能显示 `0/88`，不是安装失败。红队预设可注册；补丁功能请以 `0.2.2-rc.1` 为准。 |
 
 ## 常见问题

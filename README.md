@@ -135,7 +135,8 @@ A DSH upgrade overwrites `node_modules` and the patches disappear. That's by des
 | `0.2.2-rc.1` | **1.2.x (current)** |
 | `0.2.1-rc.5` / `0.2.1-rc.x` | 1.1.7x series |
 | `0.2.0` / `0.1.7` and older | earlier tags |
-| `0.3.x` / `0.4.x` | From 1.2.4 the redteam preset no longer references `dsh-workflow-ptc` / `dsh-tool-workflow` / `dsh-tool-ralph`, which those hosts no longer ship. Patching still targets `0.2.2-rc.1`. Already broken on 1.2.3? Delete the preset dir or boot once with `REDTEAM_PRESET_REFRESH=1`. |
+| `0.4.0-rc.1` | Listed in `dshTargets`: the redteam preset works (1.2.4 stopped referencing `dsh-workflow-ptc` / `dsh-tool-workflow` / `dsh-tool-ralph`, which this host no longer ships). The patch table is **not** adapted to 0.4.x — host modules live inside `app.asar`, so `verify` reports `0/88`; expected. Patching still targets `0.2.2-rc.1`. Already broken on 1.2.3? Delete the preset dir or boot once with `REDTEAM_PRESET_REFRESH=1`. |
+| `0.3.x` | Not in `dshTargets`: the redteam preset works, patching is not adapted — use `0.2.2-rc.1` for patching. |
 | `0.2.3-alpha.4` | Not in `dshTargets`: host modules are sealed in `app.asar`, so plain-node CLI cannot locate `aiBase` and `--status` / `verify` may report `0/88`. Not an install failure. The redteam preset still registers; use `0.2.2-rc.1` for patching. |
 
 ## FAQ
